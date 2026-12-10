@@ -115,6 +115,14 @@ const wadah = document.getElementById('place-list');
 
 placesData.forEach((tempat) => {
     const kartu = document.createElement('div');
-    kartu.innerHTML = `<h3>${tempat.name}</h3><p>${tempat.type}</p>`;
+    kartu.className = 'card';
+    kartu.innerHTML = `
+    <h3>${tempat.name}</h3>
+    <p>Kategori: ${tempat.type}</p>
+    <p>Biaya: ${tempat.cost_idr === 0 ? 'Gratis' : 'Rp ' + tempat.cost_idr.toLocaleString('id-ID')}</p>
+    <p>Wi-Fi: ${tempat.wifi ? 'Tersedia' : 'Tidak ada'}</p>
+    <p>Colokan: ${tempat.power_outlet ? 'Ada' : 'Tidak ada'}</p>
+    <p>Suasana: ${tempat.noise}</p>
+  `;
     wadah.appendChild(kartu);
 });
