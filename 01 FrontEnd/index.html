@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
@@ -10,7 +10,25 @@
 
 <body>
     <h1>Study Space Finder</h1>
+
+    <section class="controls">
+        <input type="text" id="search-input" placeholder="Cari nama tempat...">
+
+        <select id="type-filter">
+            <option value="">Semua Kategori</option>
+            <option value="Perpustakaan">Perpustakaan</option>
+            <option value="Kafe">Kafe</option>
+            <option value="Ruang terbuka">Ruang terbuka</option>
+            <option value="Coworking">Coworking</option>
+            <option value="Ruang kampus">Ruang kampus</option>
+        </select>
+    </section>
+
     <main id="place-list"></main>
+
+    <!-- Wadah popup untuk detail tempat -->
+    <dialog id="detail-modal"></dialog>
+
     <script src="app.js"></script>
 </body>
 

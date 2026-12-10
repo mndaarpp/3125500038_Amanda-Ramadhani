@@ -112,17 +112,63 @@ const placesData =
         }
     ];
 const wadah = document.getElementById('place-list');
+const modalDetail = document.getElementById('detail-modal');
+const inputCari = document.getElementById('search-input');
+const pilihKategori = document.getElementById('type-filter');
 
-placesData.forEach((tempat) => {
-    const kartu = document.createElement('div');
-    kartu.className = 'card';
-    kartu.innerHTML = `
-    <h3>${tempat.name}</h3>
-    <p>Kategori: ${tempat.type}</p>
-    <p>Biaya: ${tempat.cost_idr === 0 ? 'Gratis' : 'Rp ' + tempat.cost_idr.toLocaleString('id-ID')}</p>
-    <p>Wi-Fi: ${tempat.wifi ? 'Tersedia' : 'Tidak ada'}</p>
-    <p>Colokan: ${tempat.power_outlet ? 'Ada' : 'Tidak ada'}</p>
-    <p>Suasana: ${tempat.noise}</p>
+// 1. Fungsi menampilkan daftar kartu
+function renderPlaces(daftar) {
+    wadah.innerHTML = '';
+
+    daftar.forEach((tempat) => {
+        const kartu = document.createElement('div');
+        kartu.className = 'card';
+        kartu.innerHTML = `
+      <span class="badge">${tempat.type}</span>
+      <h3>${tempat.name}</h3>
+      <p>Biaya: ${tempat.cost_idr === 0 ? 'Gratis' : 'Rp ' + tempat.cost_idr.toLocaleString('id-ID')}</p>
+      <p>Wi-Fi: ${tempat.wifi ? 'Tersedia' : 'Tidak ada'} | Colokan: ${tempat.power_outlet ? 'Ada' : 'Tidak ada'}</p>
+      <p>Suasana: ${tempat.noise}</p>
+    `;
+
+        // Klik kartu untuk membuka detail lengkap
+        kartu.addEventListener('click', () => bukaDetail(tempat));
+        wadah.appendChild(kartu);
+    });
+}
+
+// 2. Fungsi popup detail tempat (menampilkan kapasitas & group_friendly)
+function bukaDetail(tempat) {
+    modalDetail.innerHTML = `
+    <h2>${tempat.name}</h2>
+    <p><strong>Kategori:</strong> ${tempat.type}</p>
+    <p><strong>Biaya:</strong> ${tempat.cost_idr === 0 ? 'Gratis' : 'Rp ' + tempat.cost_idr.toLocaleString('id-ID')}</p>
+    <p><strong>Suasana:</strong> ${tempat.noise}</p>
+    <p><strong>Wi-Fi:</strong> ${tempat.wifi ? 'Tersedia' : 'Tidak ada'}</p>
+    <p><strong>Colokan:</strong> ${tempat.power_outlet ? 'Ada' : 'Tidak ada'}</p>
+    <p><strong>Kapasitas:</strong> ${tempat.capacity} orang</p>
+    <p><strong>Cocok untuk Kelompok:</strong> ${tempat.group_friendly ? 'Ya' : 'Tidak'}</p>
+    <button id="tutup-btn">Tutup</button>
   `;
-    wadah.appendChild(kartu);
+    modalDetail.showModal();
+    document.getElementById('tutup-btn').addEventListener('click', () => modalDetail.close());
+}
+
+// 3. Fitur Pencarian (berdasarkan nama)
+inputCari.addEventListener('input', () => {
+    const kataKunci = inputCari.value.toLowerCase();
+    const hasil = placesData.filter((tempat) => tempat.name.toLowerCase().includes(kataKunci));
+    renderPlaces(hasil);
 });
+
+// 4. Fitur Filter Kategori
+pilihKategori.addEventListener('change', () => {
+    const kategori = pilihKategori.value;
+    const hasil = kategori === ''
+        ? placesData
+        : placesData.filter((tempat) => tempat.type === kategori);
+    renderPlaces(hasil);
+});
+
+// Tampilkan semua data saat halaman pertama dibuka
+renderPlaces(placesData);
