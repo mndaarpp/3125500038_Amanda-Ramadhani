@@ -111,14 +111,39 @@ const placesData =
             "capacity": 10
         }
     ];
+// 1. State Filter (Menyimpan seluruh kondisi filter aktif)
+const filterState = {
+    search: '',
+    type: '',
+    noise: '',
+    wifiOnly: false,
+    freeOnly: false
+};
+
+// 2. Referensi Elemen DOM
 const wadah = document.getElementById('place-list');
 const modalDetail = document.getElementById('detail-modal');
 const inputCari = document.getElementById('search-input');
 const pilihKategori = document.getElementById('type-filter');
+const pilihSuasana = document.getElementById('noise-filter');
+const cekWifi = document.getElementById('wifi-filter');
+const cekGratis = document.getElementById('free-filter');
+const tombolReset = document.getElementById('reset-btn');
 
-// 1. Fungsi menampilkan daftar kartu
+// 3. Fungsi Render Kartu & Penanganan Hasil Kosong (Empty State)
 function renderPlaces(daftar) {
     wadah.innerHTML = '';
+
+    if (daftar.length === 0) {
+        wadah.innerHTML = `
+      <div class="empty-state">
+        <p>Tidak ada tempat belajar yang sesuai kriteria filtermu.</p>
+        <button id="empty-reset-btn">Reset Semua Filter</button>
+      </div>
+    `;
+        document.getElementById('empty-reset-btn').addEventListener('click', resetFilters);
+        return;
+    }
 
     daftar.forEach((tempat) => {
         const kartu = document.createElement('div');
@@ -131,13 +156,12 @@ function renderPlaces(daftar) {
       <p>Suasana: ${tempat.noise}</p>
     `;
 
-        // Klik kartu untuk membuka detail lengkap
         kartu.addEventListener('click', () => bukaDetail(tempat));
         wadah.appendChild(kartu);
     });
 }
 
-// 2. Fungsi popup detail tempat (menampilkan kapasitas & group_friendly)
+// 4. Fungsi Popup Detail Tempat
 function bukaDetail(tempat) {
     modalDetail.innerHTML = `
     <h2>${tempat.name}</h2>
@@ -154,21 +178,65 @@ function bukaDetail(tempat) {
     document.getElementById('tutup-btn').addEventListener('click', () => modalDetail.close());
 }
 
-// 3. Fitur Pencarian (berdasarkan nama)
-inputCari.addEventListener('input', () => {
-    const kataKunci = inputCari.value.toLowerCase();
-    const hasil = placesData.filter((tempat) => tempat.name.toLowerCase().includes(kataKunci));
+// 5. Logika Filter Gabungan (Centralized Filtering)
+function applyFilters() {
+    const hasil = placesData.filter((tempat) => {
+        const cocokNama = tempat.name.toLowerCase().includes(filterState.search);
+        const cocokKategori = filterState.type === '' || tempat.type === filterState.type;
+        const cocokSuasana = filterState.noise === '' || tempat.noise === filterState.noise;
+        const cocokWifi = !filterState.wifiOnly || tempat.wifi === true;
+        const cocokGratis = !filterState.freeOnly || tempat.cost_idr === 0;
+
+        return cocokNama && cocokKategori && cocokSuasana && cocokWifi && cocokGratis;
+    });
+
     renderPlaces(hasil);
+}
+
+// 6. Fungsi Reset Semua Filter
+function resetFilters() {
+    filterState.search = '';
+    filterState.type = '';
+    filterState.noise = '';
+    filterState.wifiOnly = false;
+    filterState.freeOnly = false;
+
+    inputCari.value = '';
+    pilihKategori.value = '';
+    pilihSuasana.value = '';
+    cekWifi.checked = false;
+    cekGratis.checked = false;
+
+    applyFilters();
+}
+
+// 7. Event Listeners
+inputCari.addEventListener('input', (e) => {
+    filterState.search = e.target.value.toLowerCase().trim();
+    applyFilters();
 });
 
-// 4. Fitur Filter Kategori
-pilihKategori.addEventListener('change', () => {
-    const kategori = pilihKategori.value;
-    const hasil = kategori === ''
-        ? placesData
-        : placesData.filter((tempat) => tempat.type === kategori);
-    renderPlaces(hasil);
+pilihKategori.addEventListener('change', (e) => {
+    filterState.type = e.target.value;
+    applyFilters();
 });
 
-// Tampilkan semua data saat halaman pertama dibuka
+pilihSuasana.addEventListener('change', (e) => {
+    filterState.noise = e.target.value;
+    applyFilters();
+});
+
+cekWifi.addEventListener('change', (e) => {
+    filterState.wifiOnly = e.target.checked;
+    applyFilters();
+});
+
+cekGratis.addEventListener('change', (e) => {
+    filterState.freeOnly = e.target.checked;
+    applyFilters();
+});
+
+tombolReset.addEventListener('click', resetFilters);
+
+// Tampilkan data awal
 renderPlaces(placesData);
